@@ -32,7 +32,7 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'min:3', 'max:255'],
             'description' => ['required', 'string'],
             'status' => ['required', 'in:todo,progress,done'],
-            'priority' => ['required', 'in:low,medium,high'],
+            'priority' => ['required', 'in:Low,Medium,High'],
             'due' => ['required', 'date'],
         ]);
 
