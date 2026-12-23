@@ -23,8 +23,9 @@ Route::get('/learning-laravel', function(){
     return Inertia::render('welcome');
 })->name('learning');
 
+// Form Submission route for creating a new task
 Route::post('/tasks', function(){
-    return response()->json(['message' => 'Task created successfully']);
+    return back()->with('success', 'Task created successfully');
 })->name('task.store');
 
 // Fall back route for handling undefined routes
