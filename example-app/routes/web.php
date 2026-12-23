@@ -8,9 +8,23 @@ use Illuminate\Support\Facades\Log;
 Route::get('/', [TaskController::class, 'index'])->name('home');
 
 // Adding a route for the learning page
-Route::get('/learning', function (){
-    return Inertia::render('welcome');
+
+// Creat session
+Route::get('/learning/session', function (\Illuminate\Http\Request $request) {
+    $request->session()->put('student_name', 'John Doe');
+return response('Session value stored');
 })->name('learning');
+
+// View what was stored
+Route::get('/learning/session/read', function (\Illuminate\Http\Request $request) {
+    return response($request->session()->get('student_name', 'No session value'));
+});
+
+// Delete the session
+Route::get('/learning/session/forget', function (\Illuminate\Http\Request $request) {
+    $request->session()->forget('student_name');
+    return response('Session value forgotten');
+});
 
 // Adding route parameters
 Route::get('/tasks/{id}', function (string $id) {
@@ -58,6 +72,18 @@ Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
+});
+
+// Flast data
+Route::get('/learning/flash', function () {
+    return redirect('/learning/flash/read')
+        ->with('message', 'Welcome to Laravel Sessions');
+});
+
+Route::get('/learning/flash/read', function (\Illuminate\Http\Request $request) {
+    return response(
+        $request->session()->get('message', 'No flash message')
+    );
 });
 
 require __DIR__.'/settings.php';
