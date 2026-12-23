@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\TaskController;
+use Illuminate\Support\Facades\Log;
 
 Route::get('/', [TaskController::class, 'index'])->name('home');
 
@@ -25,6 +26,21 @@ Route::get('/learning-laravel', function(){
 // Form Submission route for creating a new task
 Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 
+// Error handling route for learning purposes
+Route::get('/learning/error', function () {
+    Log::info('Learning error route was opened');
+
+    try {
+        throw new Exception('This is a deliberate logged exception');
+    } catch (Exception $exception) {
+        Log::error('Task board learning error', [
+            'message' => $exception->getMessage(),
+            'url' => request()->fullUrl(),
+        ]);
+
+        return response('A friendly error occurred', 500);
+    }
+});
 // Fall back route for handling undefined routes
 Route::fallback(function () {
     return Inertia::render('welcome');
