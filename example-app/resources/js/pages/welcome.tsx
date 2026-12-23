@@ -36,56 +36,8 @@ type Task = {
     status: Status;
     priority: 'Low' | 'Medium' | 'High';
     due: string;
-    assignee: string;
 };
 
-const initialTasks: Task[] = [
-    {
-        id: 1,
-        title: 'Design project homepage',
-        description: 'Prepare the layout and review the first visual direction.',
-        status: 'todo',
-        priority: 'High',
-        due: 'Dec 26',
-        assignee: 'AM',
-    },
-    {
-        id: 2,
-        title: 'Write API documentation',
-        description: 'Document the routes and expected request payloads.',
-        status: 'todo',
-        priority: 'Medium',
-        due: 'Dec 28',
-        assignee: 'JK',
-    },
-    {
-        id: 3,
-        title: 'Build authentication flow',
-        description: 'Complete login, registration, and password reset screens.',
-        status: 'progress',
-        priority: 'High',
-        due: 'Dec 24',
-        assignee: 'NR',
-    },
-    {
-        id: 4,
-        title: 'Create database models',
-        description: 'Define relationships for users, projects, and tasks.',
-        status: 'progress',
-        priority: 'Medium',
-        due: 'Dec 27',
-        assignee: 'AM',
-    },
-    {
-        id: 5,
-        title: 'Set up project repository',
-        description: 'Initialize Git, add branches, and configure the README.',
-        status: 'done',
-        priority: 'Low',
-        due: 'Dec 20',
-        assignee: 'JK',
-    },
-];
 
 const columns: { id: Status; title: string; color: string }[] = [
     { id: 'todo', title: 'To do', color: 'bg-slate-400' },
@@ -94,8 +46,8 @@ const columns: { id: Status; title: string; color: string }[] = [
 ];
 
 export default function Welcome() {
-    const { auth } = usePage<SharedData>().props;
-    const [tasks, setTasks] = useState(initialTasks);
+    const { auth, tasks: serverTasks } = usePage<SharedData & { tasks: Task[] }>().props;
+    const [tasks, setTasks] = useState<Task[]>(serverTasks);
     const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -113,7 +65,7 @@ export default function Welcome() {
         const term = search.trim().toLowerCase();
         if (!term) return tasks;
         return tasks.filter((task) =>
-            `${task.title} ${task.description} ${task.assignee}`.toLowerCase().includes(term),
+            `${task.title} ${task.description} `.toLowerCase().includes(term),
         );
     }, [search, tasks]);
 
@@ -375,10 +327,13 @@ export default function Welcome() {
                                                     <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                                                         <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
                                                             <CalendarDays className="size-3.5" />
-                                                            {task.due}
+                                                            {new Date(`${task.due}T12:00:00`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+})}
                                                         </span>
                                                         <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 text-[9px] font-bold text-white">
-                                                            {task.assignee}
+                                                            T{task.id}
                                                         </span>
                                                     </div>
                                                 </article>
