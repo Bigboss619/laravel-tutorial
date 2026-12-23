@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\TaskController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -24,9 +25,7 @@ Route::get('/learning-laravel', function(){
 })->name('learning');
 
 // Form Submission route for creating a new task
-Route::post('/tasks', function(){
-    return back()->with('success', 'Task created successfully');
-})->name('task.store');
+Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 
 // Fall back route for handling undefined routes
 Route::fallback(function () {
