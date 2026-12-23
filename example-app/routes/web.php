@@ -23,6 +23,10 @@ Route::get('/learning-laravel', function(){
     return Inertia::render('welcome');
 })->name('learning');
 
+Route::get('/learning/middleware', function(){
+    return response('Middleware passed');
+})->middleware('learning.mode');
+
 // Form Submission route for creating a new task
 Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 

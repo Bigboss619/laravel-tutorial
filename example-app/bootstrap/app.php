@@ -17,7 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        // Middleware alias for learning mode check
+        $middleware->alias([
+        'learning.mode' => \App\Http\Middleware\CheckLearningMode::class,
+    ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();
+
+    
