@@ -142,37 +142,18 @@ export default function Welcome() {
             return;
         }
 
-    //     setTasks((current) => [
-    //         ...current,
-    //         {
-    //             id: Date.now(),
-    //             title: form.title.trim(),
-    //             description: form.description.trim(),
-    //             status: form.status,
-    //             priority: form.priority,
-    //             due: new Date(`${form.due}T12:00:00`).toLocaleDateString('en-US', {
-    //                 month: 'short',
-    //                 day: 'numeric',
-    //             }),
-    //             assignee: 'YOU',
-    //         },
-    //     ]);
-    //     setErrors({});
-    //     setDialogOpen(false);
-    //     setNotice('Task added successfully.');
-    //     window.setTimeout(() => setNotice(''), 3000);
-    // }
-
-    // Form Validation and Submission using Inertia.js
-    
-    router.post('/tasks', form, {
-        onSuccess: () => {
-            setErrors({});
-            setDialogOpen(false);
-            setNotice('Task added successfully.');
-            window.setTimeout(() => setNotice(''), 3000);
-        },
-    });
+        router.post('/tasks', form, {
+            onSuccess: () => {
+                setErrors({});
+                setDialogOpen(false);
+                setNotice('Task submitted successfully.');
+                window.setTimeout(() => setNotice(''), 3000);
+            },
+            onError: (validationErrors) => {
+                setErrors(validationErrors);
+            },
+        });
+    }
 
     function moveTask(taskId: number) {
         setTasks((current) =>
