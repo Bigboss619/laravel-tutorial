@@ -7,6 +7,35 @@ Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
+// Adding a route for the learning page
+Route::get('/learning', function (){
+    return Inertia::render('welcome');
+})->name('learning');
+
+// Adding route parameters
+Route::get('/tasks/{id}', function (string $id) {
+    return Inertia::render('welcome', [
+        'taskId' => $id,
+    ]);
+})->whereNumber('id')->name('task.show');
+
+Route::get('/learning-laravel', function(){
+    return Inertia::render('welcome');
+})->name('learning');
+
+Route::post('/tasks', function(){
+    return response()->json(['message' => 'Task created successfully']);
+})->name('task.store');
+
+// Fall back route for handling undefined routes
+Route::fallback(function () {
+    return Inertia::render('welcome');
+});
+
+// Route::get('/tasks/{id}', function (int $id) {
+//     // ...
+// })->whereNumber('id');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
