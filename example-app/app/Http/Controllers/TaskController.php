@@ -12,14 +12,26 @@ class TaskController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request)
-    {
-        $user = $request->user();
-        $tasks = $user->can('viewAny', Task::class) ? Task::with('user:id,name')->latest()->get() : $user->tasks()->latest()->get();
+{
+    $user = $request->user();
 
-        return Inertia::render('welcome', [
-            'tasks' => $tasks,
-        ]);
-    }
+    $tasks = $user->can('viewAny', Task::class)
+        ? Task::with('user:id,name')->latest()->get()
+        : $user->tasks()->latest()->get();
+
+    // Add a "can" object to every task: what is this user allowed to do?
+    $tasks = $tasks->map(fn (Task $task) => [
+        ...$task->toArray(),
+        'can' => [
+            'update' => $user->can('update', $task),
+            'delete' => $user->can('delete', $task),
+        ],
+    ]);
+
+    return Inertia::render('welcome', [
+        'tasks' => $tasks,
+    ]);
+}
 
     /**
      * Show the form for creating a new resource.

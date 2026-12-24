@@ -19,8 +19,9 @@ class TaskPolicy
     // For admin to do anything
     public function before(User $user, string $ability): ?bool
 {
-    if ($user->is_admin) {
-        return true;    // admins: allowed, skip the other checks
+    // Admins can do everything EXCEPT move (update) other people's tasks
+    if ($user->is_admin && $ability !== 'update') {
+        return true;    
     }
 
     return null;        // everyone else: carry on to view/update/delete

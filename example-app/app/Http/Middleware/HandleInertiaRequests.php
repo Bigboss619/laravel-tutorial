@@ -44,6 +44,9 @@ class HandleInertiaRequests extends Middleware
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
+                'can' => [
+                    'admin' => $request->user()?->can('admin') ?? false,
+                ],
             ],
             // this is for the flash message
             'flash' => [

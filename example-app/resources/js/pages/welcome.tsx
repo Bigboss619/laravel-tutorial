@@ -36,6 +36,7 @@ type Task = {
     status: Status;
     priority: 'Low' | 'Medium' | 'High';
     due: string;
+    can: { update: boolean; delete: boolean };
     user?: { id: number; name: string }; //only included when admin is viewing all tasks
 };
 
@@ -312,14 +313,18 @@ export default function Welcome() {
                                                         >
                                                             {task.priority}
                                                         </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => moveTask(task)}
-                                                            className="rounded-md px-2 py-1 text-xs font-semibold text-slate-400 opacity-100 hover:bg-slate-100 hover:text-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
-                                                        >
-                                                            Move
+
+{task.can.update && (
+    <button
+        type="button"
+        onClick={() => moveTask(task)}
+        className="rounded-md px-2 py-1 text-xs font-semibold text-slate-400 opacity-100 hover:bg-slate-100 hover:text-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
+    >
+        Move
                                                         </button>
-                                                        <button
+  )}
+  
+  {task.can.delete && (                                                      <button
     type="button"
     onClick={() => {
         if (confirm('Delete this task?')) {
@@ -330,7 +335,7 @@ export default function Welcome() {
 >
     Delete
 </button>
-                                                    </div>
+)}                                                 </div>
                                                     <h3 className="font-bold leading-snug">{task.title}</h3>
                                                     {task.user && (
                                                         <p className="mt-1.5 text-xs font-medium        text-slate-400">by {task.user.name}</p>                                                       )}
