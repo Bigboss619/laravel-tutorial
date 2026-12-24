@@ -5,7 +5,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Log;
 
-Route::get('/', [TaskController::class, 'index'])->name('home');
+// Route::get('/', [TaskController::class, 'index'])->name('home');
 
 // Adding a route for the learning page
 
@@ -42,7 +42,7 @@ Route::get('/learning/middleware', function(){
 })->middleware('learning.mode');
 
 // Form Submission route for creating a new task
-Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+// Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 
 // Error handling route for learning purposes
 Route::get('/learning/error', function () {
@@ -68,10 +68,11 @@ Route::fallback(function () {
 //     // ...
 // })->whereNumber('id');
 
+// Protecting routes with authentication middleware
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::get('/', [TaskController::class, 'index'])->name('home');
+
+    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 });
 
 // Flast data
@@ -85,6 +86,8 @@ Route::get('/learning/flash/read', function (\Illuminate\Http\Request $request) 
         $request->session()->get('message', 'No flash message')
     );
 });
+
+
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
