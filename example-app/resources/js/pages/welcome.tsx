@@ -25,7 +25,7 @@ import {
     Settings,
     Users,
 } from 'lucide-react';
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useState, useEffect } from 'react';
 
 type Status = 'todo' | 'progress' | 'done';
 
@@ -48,6 +48,9 @@ const columns: { id: Status; title: string; color: string }[] = [
 export default function Welcome() {
     const { auth, tasks: serverTasks } = usePage<SharedData & { tasks: Task[] }>().props;
     const [tasks, setTasks] = useState<Task[]>(serverTasks);
+    useEffect(() => {
+        setTasks(serverTasks);
+    }, [serverTasks]);
     const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -107,15 +110,11 @@ export default function Welcome() {
         });
     }
 
-    function moveTask(taskId: number) {
-        setTasks((current) =>
-            current.map((task) => {
-                if (task.id !== taskId) return task;
-                const nextStatus: Status =
-                    task.status === 'todo' ? 'progress' : task.status === 'progress' ? 'done' : 'todo';
-                return { ...task, status: nextStatus };
-            }),
-        );
+    function moveTask(task: Task) {
+        const nextStatus: Status = 
+           task.status === 'todo' ? 'progress' : task.status === 'progress' ? 'done' : 'todo';
+
+           router.patch(`/tasks/${task.id}`, { status: nextStatus }, { preserveScroll: true });
     }
 
     return (
@@ -314,11 +313,22 @@ export default function Welcome() {
                                                         </span>
                                                         <button
                                                             type="button"
-                                                            onClick={() => moveTask(task.id)}
+                                                            onClick={() => moveTask(task)}
                                                             className="rounded-md px-2 py-1 text-xs font-semibold text-slate-400 opacity-100 hover:bg-slate-100 hover:text-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
                                                         >
                                                             Move
                                                         </button>
+                                                        <button
+    type="button"
+    onClick={() => {
+        if (confirm('Delete this task?')) {
+            router.delete(`/tasks/${task.id}`, { preserveScroll: true });
+        }
+    }}
+    className="rounded-md px-2 py-1 text-xs font-semibold text-rose-400 hover:bg-rose-50 hover:text-rose-600"
+>
+    Delete
+</button>
                                                     </div>
                                                     <h3 className="font-bold leading-snug">{task.title}</h3>
                                                     <p className="mt-1.5 min-h-10 text-sm leading-5 text-slate-500">

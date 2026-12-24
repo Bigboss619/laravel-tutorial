@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 class TaskController extends Controller
 {
@@ -48,7 +49,8 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        //
+        Gate::authorize('view', $task);  // check if the user is authorized to view this task
+        return response()->json($task);
     }
 
     /**
@@ -64,7 +66,15 @@ class TaskController extends Controller
      */
     public function update(Request $request, Task $task)
     {
-        //
+        Gate::authorize('update', $task);  // check if the user is authorized to update this task
+
+        $validated = $request->validate([           // 2. Is the data valid?
+            'status' => ['required', 'in:todo,progress,done'],
+        ]);
+
+        $task->update($validated);
+
+        return back()->with('success', 'Task updated successfully');
     }
 
     /**
@@ -72,6 +82,10 @@ class TaskController extends Controller
      */
     public function destroy(Task $task)
     {
-        //
+        Gate::authorize('delete', $task);  // check if the user is authorized to delete this task
+
+        $task->delete();
+
+        return back()->with('success', 'Task deleted successfully');
     }
 }

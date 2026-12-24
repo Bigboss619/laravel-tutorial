@@ -27,11 +27,11 @@ Route::get('/learning/session/forget', function (\Illuminate\Http\Request $reque
 });
 
 // Adding route parameters
-Route::get('/tasks/{id}', function (string $id) {
-    return Inertia::render('welcome', [
-        'taskId' => $id,
-    ]);
-})->whereNumber('id')->name('task.show');
+// Route::get('/tasks/{id}', function (string $id) {
+//     return Inertia::render('welcome', [
+//         'taskId' => $id,
+//     ]);
+// })->whereNumber('id')->name('task.show');
 
 Route::get('/learning-laravel', function(){
     return Inertia::render('welcome');
@@ -73,6 +73,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/', [TaskController::class, 'index'])->name('home');
 
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+
+    Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
+
+    Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 
     Route::get('/dashboard', function () {
         return Inertia::render('dashboard');
