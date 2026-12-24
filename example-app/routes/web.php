@@ -73,6 +73,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/', [TaskController::class, 'index'])->name('home');
 
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+
+    Route::get('/dashboard', function () {
+        return Inertia::render('dashboard');
+    })->name('dashboard');
 });
 
 // Flast data
