@@ -69,7 +69,7 @@ Route::fallback(function () {
 // })->whereNumber('id');
 
 // Protecting routes with authentication middleware
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [TaskController::class, 'index'])->name('home');
 
     Route::get('/admin', function () {
