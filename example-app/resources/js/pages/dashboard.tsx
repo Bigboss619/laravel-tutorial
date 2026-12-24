@@ -1,8 +1,10 @@
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { type SharedData } from '@/types';
+// for flash message
+import { usePage } from '@inertiajs/react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -12,7 +14,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Dashboard() {
-    const { flash } = usePage<SharedData & { flash?: { success?: string } }>().props;
+    const { flash } = usePage<{ flash: { success?: string } }>().props;
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
