@@ -85,6 +85,8 @@ Route::get('/learning/flash', function () {
         ->with('message', 'Welcome to Laravel Sessions');
 });
 
+Route::get('/learning/flash-error', fn () => redirect('/login')->with('error', 'This is a test error'));
+
 Route::get('/learning/flash/read', function (\Illuminate\Http\Request $request) {
     return response(
         $request->session()->get('message', 'No flash message')
