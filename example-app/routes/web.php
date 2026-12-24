@@ -77,6 +77,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
+
+    Route::get('/learning/secret', function (\Illuminate\Http\Request $request) {
+    $user = $request->user();
+
+    return response("Hello {$user->name}! Your user ID is {$user->id}.");
+})->name('learning.secret');
 });
 
 // Flast data
