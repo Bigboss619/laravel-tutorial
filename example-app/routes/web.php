@@ -72,6 +72,10 @@ Route::fallback(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/', [TaskController::class, 'index'])->name('home');
 
+    Route::get('/admin', function () {
+    return response('Welcome to the admin area');
+})->can('admin');
+
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 
     Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');

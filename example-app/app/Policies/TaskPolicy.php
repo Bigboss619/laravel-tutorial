@@ -16,6 +16,16 @@ class TaskPolicy
         return false;
     }
 
+    // For admin to do anything
+    public function before(User $user, string $ability): ?bool
+{
+    if ($user->is_admin) {
+        return true;    // admins: allowed, skip the other checks
+    }
+
+    return null;        // everyone else: carry on to view/update/delete
+}
+
     /**
      * Determine whether the user can view the model.
      */
@@ -43,11 +53,12 @@ class TaskPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Task $task): bool
-    {
-        return $user->id === $task->user_id;
-    }
-
+    public function delete(User $user, Task $task): Response
+        {
+            return $user->id === $task->user_id
+                ? Response::allow()
+                : Response::deny('You can only delete your own tasks.');
+        }
     /**
      * Determine whether the user can restore the model.
      */

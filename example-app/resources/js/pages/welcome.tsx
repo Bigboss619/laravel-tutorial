@@ -36,6 +36,7 @@ type Task = {
     status: Status;
     priority: 'Low' | 'Medium' | 'High';
     due: string;
+    user?: { id: number; name: string }; //only included when admin is viewing all tasks
 };
 
 
@@ -331,6 +332,8 @@ export default function Welcome() {
 </button>
                                                     </div>
                                                     <h3 className="font-bold leading-snug">{task.title}</h3>
+                                                    {task.user && (
+                                                        <p className="mt-1.5 text-xs font-medium        text-slate-400">by {task.user.name}</p>                                                       )}
                                                     <p className="mt-1.5 min-h-10 text-sm leading-5 text-slate-500">
                                                         {task.description}
                                                     </p>

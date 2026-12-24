@@ -13,8 +13,11 @@ class TaskController extends Controller
      */
     public function index(Request $request)
     {
+        $user = $request->user();
+        $tasks = $user->can('viewAny', Task::class) ? Task::with('user:id,name')->latest()->get() : $user->tasks()->latest()->get();
+
         return Inertia::render('welcome', [
-            'tasks' => $request->user()->tasks()->latest()->get(),
+            'tasks' => $tasks,
         ]);
     }
 
