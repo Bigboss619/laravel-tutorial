@@ -10,7 +10,7 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         return Inertia::render('welcome', [
             'tasks' => Task::latest()->get(),
@@ -38,7 +38,7 @@ class TaskController extends Controller
             'due' => ['required', 'date'],
         ]);
 
-        Task::create($validated);
+        $request->user()->tasks()->create($validated);
 
         return back()->with('success', 'Task created successfully');
     }

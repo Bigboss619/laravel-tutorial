@@ -14,4 +14,8 @@ class Task extends Model
         'priority',
         'due',
     ];
+    public function user()
+{
+    return $this->belongsTo(User::class);  // a task BELONGS TO one user
+}
 }
