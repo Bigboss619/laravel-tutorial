@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\DashboardController;
 
 // Route::get('/', [TaskController::class, 'index'])->name('home');
 
@@ -84,9 +85,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 
-    Route::get('/dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('/learning/secret', function (\Illuminate\Http\Request $request) {
     $user = $request->user();
