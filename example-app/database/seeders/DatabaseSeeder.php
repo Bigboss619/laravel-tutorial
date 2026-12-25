@@ -1,6 +1,7 @@
 <?php
 
 namespace Database\Seeders;
+use App\Models\Task;
 
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -15,9 +16,10 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // 10 normal users, each with 18 tasks
+        User::factory(10)
+            ->has(Task::factory()->count(18)) // create 5 tasks for each user
+            ->has(Task::factory()->overdue()->count(2)) // create 2 overdue tasks for each user;
+            ->create();
     }
 }

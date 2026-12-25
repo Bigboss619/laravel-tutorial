@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 // Allow Database Creation
 class Task extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'title',
         'description',
