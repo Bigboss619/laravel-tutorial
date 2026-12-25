@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Feed', href: '/feed' }];
 
@@ -46,6 +46,30 @@ export default function Feed({ tasks }: Props) {
         });
     }
 
+    // A reference to the invisible div at the bottom of the list
+const sentinelRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+    // Nothing more to load, or already loading? Don't watch.
+    if (!nextUrl || loading) return;
+
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting) {
+                loadMore();
+            }
+        },
+        { rootMargin: '200px' },   // start loading 200px BEFORE the bottom is reached
+    );
+
+    observer.observe(sentinel);
+
+    return () => observer.disconnect();   // cleanup: stop watching the old version
+}, [nextUrl, loading]);
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Feed" />
@@ -62,17 +86,22 @@ export default function Feed({ tasks }: Props) {
                 ))}
 
                 {nextUrl ? (
-                    <button
-                        type="button"
-                        onClick={loadMore}
-                        disabled={loading}
-                        className="hover:bg-muted rounded-md border py-2 text-sm font-medium disabled:opacity-50"
-                    >
-                        {loading ? 'Loading…' : 'Load more'}
-                    </button>
-                ) : (
-                    <p className="text-muted-foreground py-4 text-center text-sm">You've reached the end 🎉</p>
-                )}
+    <div ref={sentinelRef} className="flex justify-center py-6">
+        {loading ? (
+            <span className="text-muted-foreground text-sm">Loading more tasks…</span>
+        ) : (
+            <button
+                type="button"
+                onClick={loadMore}
+                className="text-muted-foreground text-sm underline"
+            >
+                Load more
+            </button>
+        )}
+    </div>
+) : (
+    <p className="text-muted-foreground py-4 text-center text-sm">You've reached the end 🎉</p>
+)}
             </div>
         </AppLayout>
     );
