@@ -5,6 +5,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AdminTaskController;
 
 // Route::get('/', [TaskController::class, 'index'])->name('home');
 
@@ -73,9 +74,7 @@ Route::fallback(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [TaskController::class, 'index'])->name('home');
 
-    Route::get('/admin', function () {
-    return response('Welcome to the admin area');
-})->can('admin');
+    Route::get('/admin', AdminTaskController::class)->can('admin')->name('admin');
 
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
 
