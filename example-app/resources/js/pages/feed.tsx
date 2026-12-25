@@ -35,7 +35,8 @@ export default function Feed({ tasks }: Props) {
         router.get(nextUrl, {}, {
             only: ['tasks'],          // only reload the "tasks" prop, not auth, flash...
             preserveState: true,      // keep our items list
-            preserveScroll: true,     // don't jump to the top
+            preserveScroll: true,
+            preserveUrl: true,     // don't jump to the top
             replace: true,            // don't add each "load more" to browser history
             onSuccess: (page) => {
                 const next = (page.props as unknown as Props).tasks;
