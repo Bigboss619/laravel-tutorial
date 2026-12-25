@@ -6,6 +6,7 @@ use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminTaskController;
+use App\Http\Controllers\TaskFeedController;
 
 // Route::get('/', [TaskController::class, 'index'])->name('home');
 
@@ -85,6 +86,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/feed', TaskFeedController::class)->name('feed');
 
     Route::get('/learning/secret', function (\Illuminate\Http\Request $request) {
     $user = $request->user();
