@@ -12,10 +12,18 @@ class Task extends Model
         'description',
         'status',
         'priority',
+        'secret_note',
         'due',
     ];
     public function user()
-{
-    return $this->belongsTo(User::class);  // a task BELONGS TO one user
-}
+    {
+        return $this->belongsTo(User::class);  // a task BELONGS TO one user
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'secret_note' => 'encrypted',
+        ];
+    }
 }
