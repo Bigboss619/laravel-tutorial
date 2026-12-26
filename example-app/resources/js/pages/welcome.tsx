@@ -438,6 +438,7 @@ function addTask(event: FormEvent) {
                                         type="date"
                                         value={form.data.due}
                                         onChange={(event) => form.setData('due', event.target.value)}
+                                        onBlur={() => form.validate('due')}
                                         aria-invalid={form.invalid('due')}
                                     />
                                     {form.invalid('due') && <p className="mt-1 text-xs font-medium text-rose-600">{form.errors.due}</p>}

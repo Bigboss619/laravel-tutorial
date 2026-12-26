@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTaskRequest;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -45,17 +46,11 @@ class TaskController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreTaskRequest $request)
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'min:3', 'max:255'],
-            'description' => ['required', 'string'],
-            'status' => ['required', 'in:todo,progress,done'],
-            'priority' => ['required', 'in:Low,Medium,High'],
-            'due' => ['required', 'date'],
-        ]);
-
-        $request->user()->tasks()->create($validated);
+        // StoreTaskRequest already validated everything before we got here
+        // (and that is what Precognition runs for its live checks)
+        $request->user()->tasks()->create($request->validated());
 
         return back()->with('success', 'Task created successfully');
     }
