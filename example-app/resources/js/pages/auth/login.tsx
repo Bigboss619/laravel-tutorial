@@ -88,6 +88,9 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         Log in
                     </Button>
+                    <Button variant="outline" className="w-full" asChild>
+                        <a href="/auth/github">Continue with GitHub</a>
+                    </Button>
                 </div>
 
                 <div className="text-muted-foreground text-center text-sm">

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\Auth\GitHubController;
 
 // Route::get('/', [TaskController::class, 'index'])->name('home');
 
@@ -68,6 +69,11 @@ Route::get('/learning/error', function () {
 // Fall back route for handling undefined routes
 Route::fallback(function () {
     return Inertia::render('welcome');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/github', [GitHubController::class, 'redirect'])->name('github.redirect');
+    Route::get('/auth/github/callback', [GitHubController::class, 'callback'])->name('github.callback');
 });
 
 // Route::get('/tasks/{id}', function (int $id) {
