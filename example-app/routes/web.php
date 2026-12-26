@@ -1,14 +1,15 @@
 <?php
 
 use App\Http\Controllers\AdminTaskController;
+use App\Http\Controllers\Auth\GitHubController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskFeedController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use App\Http\Controllers\Auth\GitHubController;
 
 // Route::get('/', [TaskController::class, 'index'])->name('home');
 
@@ -100,6 +101,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/learning/secret', function (Request $request) {
         $user = $request->user();
+
+        // ⚠️ Pulse demo routes: delete after this lesson
+        Route::get('/learning/pulse/slow', function () {
+            sleep(2);                                   // slow request (Pulse threshold: 1 second)
+
+            return 'That took 2 seconds';
+        });
+
+        Route::get('/learning/pulse/query', function () {
+            DB::select('SELECT SLEEP(1.5)');            // slow query (threshold: 1 second)
+
+            return 'Slow query done';
+        });
+
+        Route::get('/learning/pulse/boom', function () {
+            throw new RuntimeException('Pulse test exception');   // an exception
+        });
 
         return response("Hello {$user->name}! Your user ID is {$user->id}.");
     })->name('learning.secret');
