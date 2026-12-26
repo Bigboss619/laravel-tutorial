@@ -7,6 +7,7 @@ use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+use App\Events\TaskChanged;
 
 class TaskController extends Controller
 {
@@ -49,8 +50,9 @@ class TaskController extends Controller
     public function store(StoreTaskRequest $request)
     {
         // StoreTaskRequest already validated everything before we got here
-        // (and that is what Precognition runs for its live checks)
-        $request->user()->tasks()->create($request->validated());
+        $task = $request->user()->tasks()->create($request->validated());
+
+        TaskChanged::dispatch($task->id, $task->user_id, 'created');
 
         return back()->with('success', 'Task created successfully');
     }
@@ -86,6 +88,8 @@ class TaskController extends Controller
 
         $task->update($validated);
 
+        TaskChanged::dispatch($task->id, $task->user_id, 'updated');
+
         return back()->with('success', 'Task updated successfully');
     }
 
@@ -98,6 +102,7 @@ class TaskController extends Controller
 
         $task->delete();
 
+        TaskChanged::dispatch($task->id, $task->user_id, 'deleted');
         return back()->with('success', 'Task deleted successfully');
     }
 }

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\StoreTaskRequest;
 
+
 class TaskController extends Controller
 {
     public function index(Request $request)

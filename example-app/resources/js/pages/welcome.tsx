@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { FormEvent, useMemo, useState, useEffect } from 'react';
 import { useForm } from 'laravel-precognition-react-inertia';
-
+import { useEcho } from '@laravel/echo-react';
 type Status = 'todo' | 'progress' | 'done';
 
 type Task = {
@@ -57,14 +57,14 @@ export default function Welcome() {
     const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    // const [form, setForm] = useState({
-    //     title: '',
-    //     description: '',
-    //     status: 'todo' as Status,
-    //     priority: 'Medium' as Task['priority'],
-    //     due: '',
-    // });
-    // const [errors, setErrors] = useState<Record<string, string>>({});
+
+    // Admins listen to every task; everyone else only to their own
+    const channel = auth.can.admin ? 'admin.tasks' : `tasks.${auth.user.id}`;
+
+    useEcho(channel, 'TaskChanged', () => {
+        // Fetch only the "tasks" prop again; the server applies the policy and builds the "can" flags
+        router.reload({ only: ['tasks'] });
+    });
 
         const form = useForm('post', '/tasks', {
         title: '',
