@@ -26,6 +26,7 @@ import {
     Users,
 } from 'lucide-react';
 import { FormEvent, useMemo, useState, useEffect } from 'react';
+import { useForm } from 'laravel-precognition-react-inertia';
 
 type Status = 'todo' | 'progress' | 'done';
 
@@ -56,14 +57,22 @@ export default function Welcome() {
     const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [form, setForm] = useState({
+    // const [form, setForm] = useState({
+    //     title: '',
+    //     description: '',
+    //     status: 'todo' as Status,
+    //     priority: 'Medium' as Task['priority'],
+    //     due: '',
+    // });
+    // const [errors, setErrors] = useState<Record<string, string>>({});
+
+        const form = useForm('post', '/tasks', {
         title: '',
         description: '',
         status: 'todo' as Status,
         priority: 'Medium' as Task['priority'],
         due: '',
     });
-    const [errors, setErrors] = useState<Record<string, string>>({});
     const [notice, setNotice] = useState('');
 
     const visibleTasks = useMemo(() => {
@@ -74,43 +83,26 @@ export default function Welcome() {
         );
     }, [search, tasks]);
 
-    function openTaskDialog() {
-        setForm({ title: '', description: '', status: 'todo', priority: 'Medium', due: '' });
-        setErrors({});
-        setDialogOpen(true);
-    }
+   function openTaskDialog() {
+    form.reset();
+    form.clearErrors();
+    setDialogOpen(true);
+}
 
-    function addTask(event: FormEvent) {
-        event.preventDefault();
-        const nextErrors: Record<string, string> = {};
+function addTask(event: FormEvent) {
+    event.preventDefault();
 
-        if (form.title.trim().length < 3) {
-            nextErrors.title = 'The task title must contain at least 3 characters.';
-        }
-        if (!form.description.trim()) {
-            nextErrors.description = 'Please add a short task description.';
-        }
-        if (!form.due) {
-            nextErrors.due = 'Choose a due date.';
-        }
-
-        if (Object.keys(nextErrors).length > 0) {
-            setErrors(nextErrors);
-            return;
-        }
-
-        router.post('/tasks', form, {
-            onSuccess: () => {
-                setErrors({});
-                setDialogOpen(false);
-                setNotice('Task submitted successfully.');
-                window.setTimeout(() => setNotice(''), 3000);
-            },
-            onError: (validationErrors) => {
-                setErrors(validationErrors);
-            },
-        });
-    }
+    // No JavaScript rules any more: Laravel is the only source of truth
+    form.submit({
+        preserveScroll: true,
+        onSuccess: () => {
+            form.reset();
+            setDialogOpen(false);
+            setNotice('Task submitted successfully.');
+            window.setTimeout(() => setNotice(''), 3000);
+        },
+    });
+}
 
     function moveTask(task: Task) {
         const nextStatus: Status = 
@@ -376,7 +368,7 @@ export default function Welcome() {
                             <DialogHeader>
                                 <DialogTitle>Create a new task</DialogTitle>
                                 <DialogDescription>
-                                    This demo form is running in the browser. Laravel validation will replace this later.
+                                    Fields are checked live by Laravel as you fill them in.
                                 </DialogDescription>
                             </DialogHeader>
 
@@ -387,12 +379,12 @@ export default function Welcome() {
                                     </label>
                                     <Input
                                         id="title"
-                                        value={form.title}
-                                        onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
+                                        value={form.data.title}
+                                        onChange={(event) => form.setData('title', event.target.value)} onBlur={() => form.validate('title')}
                                         placeholder="e.g. Create lesson notes"
-                                        aria-invalid={Boolean(errors.title)}
+                                        aria-invalid={form.invalid('title')}
                                     />
-                                    {errors.title && <p className="mt-1 text-xs font-medium text-rose-600">{errors.title}</p>}
+                                    {form.invalid('title') && <p className="mt-1 text-xs font-medium text-rose-600">{form.errors.title}</p>}
                                 </div>
 
                                 <div>
@@ -401,13 +393,13 @@ export default function Welcome() {
                                     </label>
                                     <textarea
                                         id="description"
-                                        value={form.description}
-                                        onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
+                                        value={form.data.description}
+                                        onChange={(event) => form.setData('description', event.target.value)} onBlur={() => form.validate('description' )}
                                         placeholder="What needs to be done?"
                                         className="min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-                                        aria-invalid={Boolean(errors.description)}
+                                        aria-invalid={form.invalid('description')}
                                     />
-                                    {errors.description && <p className="mt-1 text-xs font-medium text-rose-600">{errors.description}</p>}
+                                    {form.invalid('description') && <p className="mt-1 text-xs font-medium text-rose-600">{form.errors.description}</p>}
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
@@ -415,8 +407,8 @@ export default function Welcome() {
                                         <label htmlFor="status" className="mb-1.5 block text-sm font-semibold">Status</label>
                                         <select
                                             id="status"
-                                            value={form.status}
-                                            onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as Status }))}
+                                            value={form.data.status}
+                                            onChange={(event) => form.setData('status', event.target.value as Status)} onBlur={() => form.validate('status')}
                                             className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
                                         >
                                             <option value="todo">To do</option>
@@ -428,8 +420,8 @@ export default function Welcome() {
                                         <label htmlFor="priority" className="mb-1.5 block text-sm font-semibold">Priority</label>
                                         <select
                                             id="priority"
-                                            value={form.priority}
-                                            onChange={(event) => setForm((current) => ({ ...current, priority: event.target.value as Task['priority'] }))}
+                                            value={form.data.priority}
+                                            onChange={(event) => form.setData('priority', event.target.value as Task['priority'])} onBlur={() => form.validate('priority')}
                                             className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
                                         >
                                             <option value="Low">Low</option>
@@ -444,11 +436,11 @@ export default function Welcome() {
                                     <Input
                                         id="due"
                                         type="date"
-                                        value={form.due}
-                                        onChange={(event) => setForm((current) => ({ ...current, due: event.target.value }))}
-                                        aria-invalid={Boolean(errors.due)}
+                                        value={form.data.due}
+                                        onChange={(event) => form.setData('due', event.target.value)}
+                                        aria-invalid={form.invalid('due')}
                                     />
-                                    {errors.due && <p className="mt-1 text-xs font-medium text-rose-600">{errors.due}</p>}
+                                    {form.invalid('due') && <p className="mt-1 text-xs font-medium text-rose-600">{form.errors.due}</p>}
                                 </div>
                             </div>
 
@@ -456,9 +448,10 @@ export default function Welcome() {
                                 <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                                     Cancel
                                 </Button>
-                                <Button type="submit" className="bg-emerald-500 text-white hover:bg-emerald-600">
-                                    Add task
+                                <Button type="submit" disabled={form.processing} className="bg-emerald-500 text-white hover:bg-emerald-600">
+                                    {form.processing ? 'Saving…' : 'Add task'}
                                 </Button>
+                                {form.validating && <p className="mt-3 text-xs text-slate-400">Checking…</p>}
                             </DialogFooter>
                         </form>
                     </DialogContent>

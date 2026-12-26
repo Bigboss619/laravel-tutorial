@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 
 // Route::get('/', [TaskController::class, 'index'])->name('home');
 
@@ -87,7 +88,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/admin', AdminTaskController::class)->can('admin')->name('admin');
 
-    Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    // Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+
+    Route::post('/tasks', [TaskController::class, 'store'])
+    ->middleware(HandlePrecognitiveRequests::class)
+    ->name('tasks.store');
 
     Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
 

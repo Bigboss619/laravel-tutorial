@@ -7,6 +7,7 @@ use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use App\Http\Requests\StoreTaskRequest;
 
 class TaskController extends Controller
 {
@@ -17,20 +18,13 @@ class TaskController extends Controller
         return TaskResource::collection($tasks);
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'min:3', 'max:255'],
-            'description' => ['required', 'string'],
-            'status' => ['required', 'in:todo,progress,done'],
-            'priority' => ['required', 'in:Low,Medium,High'],
-            'due' => ['required', 'date'],
-        ]);
+    public function store(StoreTaskRequest $request)
+{
+    // Validation already ran before we got here
+    $request->user()->tasks()->create($request->validated());
 
-        $task = $request->user()->tasks()->create($validated);
-
-        return new TaskResource($task);   // Laravel sends 201 Created automatically for a new model
-    }
+    return back()->with('success', 'Task created successfully');
+}
 
     public function show(Task $task)
     {
