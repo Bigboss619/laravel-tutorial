@@ -18,14 +18,14 @@ class TaskPolicy
 
     // For admin to do anything
     public function before(User $user, string $ability): ?bool
-{
-    // Admins can do everything EXCEPT move (update) other people's tasks
-    if ($user->is_admin && $ability !== 'update') {
-        return true;    
-    }
+    {
+        // Admins can do everything EXCEPT move (update) other people's tasks
+        if ($user->is_admin && $ability !== 'update') {
+            return true;
+        }
 
-    return null;        // everyone else: carry on to view/update/delete
-}
+        return null;        // everyone else: carry on to view/update/delete
+    }
 
     /**
      * Determine whether the user can view the model.
@@ -55,11 +55,12 @@ class TaskPolicy
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Task $task): Response
-        {
-            return $user->id === $task->user_id
-                ? Response::allow()
-                : Response::deny('You can only delete your own tasks.');
-        }
+    {
+        return $user->id === $task->user_id
+            ? Response::allow()
+            : Response::deny('You can only delete your own tasks.');
+    }
+
     /**
      * Determine whether the user can restore the model.
      */

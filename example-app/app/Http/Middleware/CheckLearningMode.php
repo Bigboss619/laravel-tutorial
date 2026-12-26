@@ -15,9 +15,10 @@ class CheckLearningMode
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if($request->query('learning') !== 'yes'){
+        if ($request->query('learning') !== 'yes') {
             abort(403, 'Learning mode is required');
         }
+
         return $next($request);
     }
 }

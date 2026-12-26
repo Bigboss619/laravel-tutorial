@@ -1,11 +1,12 @@
 <?php
 
 namespace App\Providers;
-use Illuminate\Support\Facades\Gate;
+
 use App\Models\User;
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,10 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('admin', function (User $user){
+        Gate::define('admin', function (User $user) {
             return $user->is_admin;
         });
-        ResetPassword::toMailUsing(function (object $notifiable, string $token){
+        ResetPassword::toMailUsing(function (object $notifiable, string $token) {
             $url = url(route('password.reset', [
                 'token' => $token,
                 'email' => $notifiable->getEmailForPasswordReset(),

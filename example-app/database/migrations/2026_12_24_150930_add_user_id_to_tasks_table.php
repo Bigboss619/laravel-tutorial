@@ -10,20 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::table('tasks', function (Blueprint $table) {
-        $table->foreignId('user_id')
-            ->nullable()
-            ->after('id')
-            ->constrained()
-            ->cascadeOnDelete();
-    });
-}
+    {
+        Schema::table('tasks', function (Blueprint $table) {
+            $table->foreignId('user_id')
+                ->nullable()
+                ->after('id')
+                ->constrained()
+                ->cascadeOnDelete();
+        });
+    }
 
-public function down(): void
-{
-    Schema::table('tasks', function (Blueprint $table) {
-        $table->dropConstrainedForeignId('user_id');
-    });
-}
+    public function down(): void
+    {
+        Schema::table('tasks', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('user_id');
+        });
+    }
 };

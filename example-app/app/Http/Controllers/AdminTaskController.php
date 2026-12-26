@@ -20,9 +20,9 @@ class AdminTaskController extends Controller
             ->when($request->status, fn ($query, $status) => $query->where('status', $status))
             // search term for task title or description
             ->when($request->search, fn ($query, $search) => $query->where(function ($q) use ($search) {
-            $q->where('title', 'like', "%{$search}%")
-            ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
-                }))
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
+            }))
             ->latest()
             ->paginate(15)
             ->withQueryString();

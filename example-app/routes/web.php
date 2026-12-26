@@ -1,31 +1,34 @@
 <?php
 
+use App\Http\Controllers\AdminTaskController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskFeedController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use App\Http\Controllers\TaskController;
-use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\AdminTaskController;
-use App\Http\Controllers\TaskFeedController;
 
 // Route::get('/', [TaskController::class, 'index'])->name('home');
 
 // Adding a route for the learning page
 
 // Creat session
-Route::get('/learning/session', function (\Illuminate\Http\Request $request) {
+Route::get('/learning/session', function (Request $request) {
     $request->session()->put('student_name', 'John Doe');
-return response('Session value stored');
+
+    return response('Session value stored');
 })->name('learning');
 
 // View what was stored
-Route::get('/learning/session/read', function (\Illuminate\Http\Request $request) {
+Route::get('/learning/session/read', function (Request $request) {
     return response($request->session()->get('student_name', 'No session value'));
 });
 
 // Delete the session
-Route::get('/learning/session/forget', function (\Illuminate\Http\Request $request) {
+Route::get('/learning/session/forget', function (Request $request) {
     $request->session()->forget('student_name');
+
     return response('Session value forgotten');
 });
 
@@ -36,11 +39,11 @@ Route::get('/learning/session/forget', function (\Illuminate\Http\Request $reque
 //     ]);
 // })->whereNumber('id')->name('task.show');
 
-Route::get('/learning-laravel', function(){
+Route::get('/learning-laravel', function () {
     return Inertia::render('welcome');
 })->name('learning');
 
-Route::get('/learning/middleware', function(){
+Route::get('/learning/middleware', function () {
     return response('Middleware passed');
 })->middleware('learning.mode');
 
@@ -89,11 +92,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/feed', TaskFeedController::class)->name('feed');
 
-    Route::get('/learning/secret', function (\Illuminate\Http\Request $request) {
-    $user = $request->user();
+    Route::get('/learning/secret', function (Request $request) {
+        $user = $request->user();
 
-    return response("Hello {$user->name}! Your user ID is {$user->id}.");
-})->name('learning.secret');
+        return response("Hello {$user->name}! Your user ID is {$user->id}.");
+    })->name('learning.secret');
 });
 
 // Flast data
@@ -104,13 +107,11 @@ Route::get('/learning/flash', function () {
 
 Route::get('/learning/flash-error', fn () => redirect('/login')->with('error', 'This is a test error'));
 
-Route::get('/learning/flash/read', function (\Illuminate\Http\Request $request) {
+Route::get('/learning/flash/read', function (Request $request) {
     return response(
         $request->session()->get('message', 'No flash message')
     );
 });
-
-
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

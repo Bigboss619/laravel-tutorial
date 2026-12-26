@@ -6,32 +6,33 @@ use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+
 class TaskController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
-{
-    $user = $request->user();
+    {
+        $user = $request->user();
 
-    $tasks = $user->can('viewAny', Task::class)
-        ? Task::with('user:id,name')->latest()->get()
-        : $user->tasks()->latest()->get();
+        $tasks = $user->can('viewAny', Task::class)
+            ? Task::with('user:id,name')->latest()->get()
+            : $user->tasks()->latest()->get();
 
-    // Add a "can" object to every task: what is this user allowed to do?
-    $tasks = $tasks->map(fn (Task $task) => [
-        ...$task->toArray(),
-        'can' => [
-            'update' => $user->can('update', $task),
-            'delete' => $user->can('delete', $task),
-        ],
-    ]);
+        // Add a "can" object to every task: what is this user allowed to do?
+        $tasks = $tasks->map(fn (Task $task) => [
+            ...$task->toArray(),
+            'can' => [
+                'update' => $user->can('update', $task),
+                'delete' => $user->can('delete', $task),
+            ],
+        ]);
 
-    return Inertia::render('welcome', [
-        'tasks' => $tasks,
-    ]);
-}
+        return Inertia::render('welcome', [
+            'tasks' => $tasks,
+        ]);
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -65,6 +66,7 @@ class TaskController extends Controller
     public function show(Task $task)
     {
         Gate::authorize('view', $task);  // check if the user is authorized to view this task
+
         return response()->json($task);
     }
 

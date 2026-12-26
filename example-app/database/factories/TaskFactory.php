@@ -3,9 +3,10 @@
 namespace Database\Factories;
 
 use App\Models\Task;
-use Illuminate\Database\Eloquent\Factories\Factory;
-// add it for factory relationship
 use App\Models\User;
+// add it for factory relationship
+use Illuminate\Database\Eloquent\Factories\Factory;
+
 /**
  * @extends Factory<Task>
  */
@@ -30,7 +31,7 @@ class TaskFactory extends Factory
 
     public function overdue(): static
     {
-        return $this-> state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'status' => 'todo',
             'due' => fake()->dateTimeBetween('-1 month', '-1 day')->format('Y-m-d'),
         ]);

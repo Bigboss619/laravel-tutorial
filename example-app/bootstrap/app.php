@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CheckLearningMode;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,12 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         // Middleware alias for learning mode check
         $middleware->alias([
-        'learning.mode' => \App\Http\Middleware\CheckLearningMode::class,
-    ]);
+            'learning.mode' => CheckLearningMode::class,
+        ]);
 
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();
-
-    
