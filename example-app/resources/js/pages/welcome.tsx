@@ -1,15 +1,10 @@
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { echo, useConnectionStatus, useEcho } from '@laravel/echo-react';
+import { useForm } from 'laravel-precognition-react-inertia';
 import {
     Archive,
     Bell,
@@ -25,9 +20,7 @@ import {
     Settings,
     Users,
 } from 'lucide-react';
-import { FormEvent, useMemo, useState, useEffect } from 'react';
-import { useForm } from 'laravel-precognition-react-inertia';
-import { useEcho } from '@laravel/echo-react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 type Status = 'todo' | 'progress' | 'done';
 
 type Task = {
@@ -41,6 +34,12 @@ type Task = {
     user?: { id: number; name: string }; //only included when admin is viewing all tasks
 };
 
+// For Broadcasting
+type OnlineUser = {
+    id: number;
+    name: string;
+    avatar: string | null;
+};
 
 const columns: { id: Status; title: string; color: string }[] = [
     { id: 'todo', title: 'To do', color: 'bg-slate-400' },
@@ -57,6 +56,18 @@ export default function Welcome() {
     const [search, setSearch] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [online, setOnline] = useState<OnlineUser[]>([]);
+    const status = useConnectionStatus();
+
+    useEffect(() => {
+        echo()
+            .join('board')
+            .here((users: OnlineUser[]) => setOnline(users))
+            .joining((user: OnlineUser) => setOnline((current) => [...current.filter((u) => u.id !== user.id), user]))
+            .leaving((user: OnlineUser) => setOnline((current) => current.filter((u) => u.id !== user.id)));
+
+        return () => echo().leave('board');
+    }, []);
 
     // Admins listen to every task; everyone else only to their own
     const channel = auth.can.admin ? 'admin.tasks' : `tasks.${auth.user.id}`;
@@ -66,7 +77,7 @@ export default function Welcome() {
         router.reload({ only: ['tasks'] });
     });
 
-        const form = useForm('post', '/tasks', {
+    const form = useForm('post', '/tasks', {
         title: '',
         description: '',
         status: 'todo' as Status,
@@ -78,47 +89,41 @@ export default function Welcome() {
     const visibleTasks = useMemo(() => {
         const term = search.trim().toLowerCase();
         if (!term) return tasks;
-        return tasks.filter((task) =>
-            `${task.title} ${task.description} `.toLowerCase().includes(term),
-        );
+        return tasks.filter((task) => `${task.title} ${task.description} `.toLowerCase().includes(term));
     }, [search, tasks]);
 
-   function openTaskDialog() {
-    form.reset();
-    form.clearErrors();
-    setDialogOpen(true);
-}
+    function openTaskDialog() {
+        form.reset();
+        form.clearErrors();
+        setDialogOpen(true);
+    }
 
-function addTask(event: FormEvent) {
-    event.preventDefault();
+    function addTask(event: FormEvent) {
+        event.preventDefault();
 
-    // No JavaScript rules any more: Laravel is the only source of truth
-    form.submit({
-        preserveScroll: true,
-        onSuccess: () => {
-            form.reset();
-            setDialogOpen(false);
-            setNotice('Task submitted successfully.');
-            window.setTimeout(() => setNotice(''), 3000);
-        },
-    });
-}
+        // No JavaScript rules any more: Laravel is the only source of truth
+        form.submit({
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+                setDialogOpen(false);
+                setNotice('Task submitted successfully.');
+                window.setTimeout(() => setNotice(''), 3000);
+            },
+        });
+    }
 
     function moveTask(task: Task) {
-        const nextStatus: Status = 
-           task.status === 'todo' ? 'progress' : task.status === 'progress' ? 'done' : 'todo';
+        const nextStatus: Status = task.status === 'todo' ? 'progress' : task.status === 'progress' ? 'done' : 'todo';
 
-           router.patch(`/tasks/${task.id}`, { status: nextStatus }, { preserveScroll: true });
+        router.patch(`/tasks/${task.id}`, { status: nextStatus }, { preserveScroll: true });
     }
 
     return (
         <>
             <Head title="Task Board">
                 <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700"
-                    rel="stylesheet"
-                />
+                <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
             </Head>
 
             <div className="min-h-screen bg-[#f7f8fa] text-slate-950">
@@ -139,7 +144,7 @@ function addTask(event: FormEvent) {
                         <span className="text-lg font-bold tracking-tight">Taskly</span>
                     </Link>
 
-                    <nav className="hidden items-center gap-1 ml-10 lg:flex">
+                    <nav className="ml-10 hidden items-center gap-1 lg:flex">
                         <Link href="/" className="rounded-lg bg-slate-100 px-3.5 py-2 text-sm font-semibold">
                             My tasks
                         </Link>
@@ -154,7 +159,7 @@ function addTask(event: FormEvent) {
                     <div className="ml-auto flex items-center gap-2">
                         <button type="button" className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications">
                             <Bell className="size-5" />
-                            <span className="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-white bg-rose-500" />
+                            <span className="absolute top-1.5 right-1.5 size-2 rounded-full border-2 border-white bg-rose-500" />
                         </button>
                         {auth.user ? (
                             <Link
@@ -165,19 +170,56 @@ function addTask(event: FormEvent) {
                                 {auth.user.name.slice(0, 2).toUpperCase()}
                             </Link>
                         ) : (
-                            <Link href={route('login')} className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-semibold hover:bg-slate-50">
+                            <Link
+                                href={route('login')}
+                                className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-semibold hover:bg-slate-50"
+                            >
                                 Sign in
                             </Link>
                         )}
+                    </div>
+
+                    <div className="mr-2 hidden items-center gap-3 sm:flex">
+                        <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <span className={`size-2 rounded-full ${status === 'connected' ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                            {status === 'connected' ? 'Live' : 'Offline'}
+                        </span>
+
+                        <div className="flex -space-x-2">
+                            {online.slice(0, 4).map((user) => (
+                                <span
+                                    key={user.id}
+                                    title={user.name}
+                                    className="flex size-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-slate-700 text-[10px] font-bold text-white"
+                                >
+                                    {user.avatar ? (
+                                        <img src={user.avatar} alt={user.name} className="size-full object-cover" />
+                                    ) : (
+                                        user.name.slice(0, 2).toUpperCase()
+                                    )}
+                                </span>
+                            ))}
+                            {online.length > 4 && (
+                                <span className="flex size-8 items-center justify-center rounded-full border-2 border-white bg-slate-200 text-[10px] font-bold text-slate-600">
+                                    +{online.length - 4}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </header>
 
                 {mobileMenuOpen && (
                     <nav className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
                         <div className="flex flex-col gap-1">
-                            <Link href="/" className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold">My tasks</Link>
-                            <Link href="/projects" className="rounded-lg px-3 py-2 text-sm text-slate-600">Projects</Link>
-                            <Link href="/team" className="rounded-lg px-3 py-2 text-sm text-slate-600">Team</Link>
+                            <Link href="/" className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold">
+                                My tasks
+                            </Link>
+                            <Link href="/projects" className="rounded-lg px-3 py-2 text-sm text-slate-600">
+                                Projects
+                            </Link>
+                            <Link href="/team" className="rounded-lg px-3 py-2 text-sm text-slate-600">
+                                Team
+                            </Link>
                         </div>
                     </nav>
                 )}
@@ -185,36 +227,44 @@ function addTask(event: FormEvent) {
                 <div className="flex">
                     <aside className="hidden min-h-[calc(100vh-64px)] w-60 shrink-0 border-r border-slate-200 bg-white px-4 py-6 lg:block">
                         <div className="space-y-1">
-                            <a href="#" className="flex items-center gap-3 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-700">
+                            <a
+                                href="#"
+                                className="flex items-center gap-3 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-700"
+                            >
                                 <LayoutDashboard className="size-4" />
                                 Overview
                             </a>
-                            <a href="#" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                            <a
+                                href="#"
+                                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            >
                                 <ListTodo className="size-4" />
                                 All tasks
                             </a>
-                            <a href="#" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                            <a
+                                href="#"
+                                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            >
                                 <CalendarDays className="size-4" />
                                 Calendar
                             </a>
-                            <a href="#" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                            <a
+                                href="#"
+                                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            >
                                 <Archive className="size-4" />
                                 Archive
                             </a>
                         </div>
 
                         <div className="mt-8">
-                            <p className="px-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Learning map</p>
+                            <p className="px-3 text-xs font-bold tracking-[0.16em] text-slate-400 uppercase">Learning map</p>
                             <div className="mt-3 space-y-2 px-3">
-                                {[
-                                    'Routing',
-                                    'CSRF Protection',
-                                    'Controllers',
-                                    'Request & Response',
-                                    'Error Handling',
-                                ].map((item, index) => (
+                                {['Routing', 'CSRF Protection', 'Controllers', 'Request & Response', 'Error Handling'].map((item, index) => (
                                     <div key={item} className="flex items-center gap-2 text-xs text-slate-500">
-                                        <span className={`flex size-5 items-center justify-center rounded-full ${index === 0 ? 'bg-emerald-500 text-white' : 'border border-slate-200 text-slate-400'}`}>
+                                        <span
+                                            className={`flex size-5 items-center justify-center rounded-full ${index === 0 ? 'bg-emerald-500 text-white' : 'border border-slate-200 text-slate-400'}`}
+                                        >
                                             {index === 0 ? <Check className="size-3" /> : index + 1}
                                         </span>
                                         {item}
@@ -224,15 +274,24 @@ function addTask(event: FormEvent) {
                         </div>
 
                         <div className="mt-8 space-y-1">
-                            <a href="#" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                            <a
+                                href="#"
+                                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            >
                                 <Users className="size-4" />
                                 Team
                             </a>
-                            <a href="#" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                            <a
+                                href="#"
+                                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            >
                                 <Settings className="size-4" />
                                 Settings
                             </a>
-                            <a href="#" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                            <a
+                                href="#"
+                                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            >
                                 <CircleHelp className="size-4" />
                                 Help center
                             </a>
@@ -252,7 +311,10 @@ function addTask(event: FormEvent) {
                                 <p className="mb-1 text-sm font-medium text-slate-400">Web Development</p>
                                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Project Tasks</h1>
                             </div>
-                            <Button onClick={openTaskDialog} className="h-11 rounded-lg bg-emerald-500 px-4 text-white shadow-sm hover:bg-emerald-600">
+                            <Button
+                                onClick={openTaskDialog}
+                                className="h-11 rounded-lg bg-emerald-500 px-4 text-white shadow-sm hover:bg-emerald-600"
+                            >
                                 <Plus className="size-4" />
                                 New task
                             </Button>
@@ -260,7 +322,7 @@ function addTask(event: FormEvent) {
 
                         <div className="mb-6 flex flex-col gap-3 sm:flex-row">
                             <div className="relative max-w-md flex-1">
-                                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                                <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
                                 <Input
                                     value={search}
                                     onChange={(event) => setSearch(event.target.value)}
@@ -268,7 +330,10 @@ function addTask(event: FormEvent) {
                                     className="h-10 rounded-lg border-slate-200 bg-white pl-9"
                                 />
                             </div>
-                            <button type="button" className="flex h-10 items-center justify-between gap-6 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600">
+                            <button
+                                type="button"
+                                className="flex h-10 items-center justify-between gap-6 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600"
+                            >
                                 This week
                                 <ChevronDown className="size-4" />
                             </button>
@@ -305,42 +370,39 @@ function addTask(event: FormEvent) {
                                                         >
                                                             {task.priority}
                                                         </span>
-
-{task.can.update && (
-    <button
-        type="button"
-        onClick={() => moveTask(task)}
-        className="rounded-md px-2 py-1 text-xs font-semibold text-slate-400 opacity-100 hover:bg-slate-100 hover:text-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
-    >
-        Move
-                                                        </button>
-  )}
-  
-  {task.can.delete && (                                                      <button
-    type="button"
-    onClick={() => {
-        if (confirm('Delete this task?')) {
-            router.delete(`/tasks/${task.id}`, { preserveScroll: true });
-        }
-    }}
-    className="rounded-md px-2 py-1 text-xs font-semibold text-rose-400 hover:bg-rose-50 hover:text-rose-600"
->
-    Delete
-</button>
-)}                                                 </div>
-                                                    <h3 className="font-bold leading-snug">{task.title}</h3>
-                                                    {task.user && (
-                                                        <p className="mt-1.5 text-xs font-medium        text-slate-400">by {task.user.name}</p>                                                       )}
-                                                    <p className="mt-1.5 min-h-10 text-sm leading-5 text-slate-500">
-                                                        {task.description}
-                                                    </p>
+                                                        {task.can.update && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => moveTask(task)}
+                                                                className="rounded-md px-2 py-1 text-xs font-semibold text-slate-400 opacity-100 hover:bg-slate-100 hover:text-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
+                                                            >
+                                                                Move
+                                                            </button>
+                                                        )}
+                                                        {task.can.delete && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    if (confirm('Delete this task?')) {
+                                                                        router.delete(`/tasks/${task.id}`, { preserveScroll: true });
+                                                                    }
+                                                                }}
+                                                                className="rounded-md px-2 py-1 text-xs font-semibold text-rose-400 hover:bg-rose-50 hover:text-rose-600"
+                                                            >
+                                                                Delete
+                                                            </button>
+                                                        )}{' '}
+                                                    </div>
+                                                    <h3 className="leading-snug font-bold">{task.title}</h3>
+                                                    {task.user && <p className="mt-1.5 text-xs font-medium text-slate-400">by {task.user.name}</p>}
+                                                    <p className="mt-1.5 min-h-10 text-sm leading-5 text-slate-500">{task.description}</p>
                                                     <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                                                         <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
                                                             <CalendarDays className="size-3.5" />
                                                             {new Date(`${task.due}T12:00:00`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-})}
+                                                                month: 'short',
+                                                                day: 'numeric',
+                                                            })}
                                                         </span>
                                                         <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 text-[9px] font-bold text-white">
                                                             T{task.id}
@@ -367,9 +429,7 @@ function addTask(event: FormEvent) {
                         <form onSubmit={addTask}>
                             <DialogHeader>
                                 <DialogTitle>Create a new task</DialogTitle>
-                                <DialogDescription>
-                                    Fields are checked live by Laravel as you fill them in.
-                                </DialogDescription>
+                                <DialogDescription>Fields are checked live by Laravel as you fill them in.</DialogDescription>
                             </DialogHeader>
 
                             <div className="mt-5 space-y-4">
@@ -380,7 +440,8 @@ function addTask(event: FormEvent) {
                                     <Input
                                         id="title"
                                         value={form.data.title}
-                                        onChange={(event) => form.setData('title', event.target.value)} onBlur={() => form.validate('title')}
+                                        onChange={(event) => form.setData('title', event.target.value)}
+                                        onBlur={() => form.validate('title')}
                                         placeholder="e.g. Create lesson notes"
                                         aria-invalid={form.invalid('title')}
                                     />
@@ -394,22 +455,28 @@ function addTask(event: FormEvent) {
                                     <textarea
                                         id="description"
                                         value={form.data.description}
-                                        onChange={(event) => form.setData('description', event.target.value)} onBlur={() => form.validate('description' )}
+                                        onChange={(event) => form.setData('description', event.target.value)}
+                                        onBlur={() => form.validate('description')}
                                         placeholder="What needs to be done?"
-                                        className="min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+                                        className="border-input focus:ring-ring min-h-24 w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus:ring-2"
                                         aria-invalid={form.invalid('description')}
                                     />
-                                    {form.invalid('description') && <p className="mt-1 text-xs font-medium text-rose-600">{form.errors.description}</p>}
+                                    {form.invalid('description') && (
+                                        <p className="mt-1 text-xs font-medium text-rose-600">{form.errors.description}</p>
+                                    )}
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label htmlFor="status" className="mb-1.5 block text-sm font-semibold">Status</label>
+                                        <label htmlFor="status" className="mb-1.5 block text-sm font-semibold">
+                                            Status
+                                        </label>
                                         <select
                                             id="status"
                                             value={form.data.status}
-                                            onChange={(event) => form.setData('status', event.target.value as Status)} onBlur={() => form.validate('status')}
-                                            className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+                                            onChange={(event) => form.setData('status', event.target.value as Status)}
+                                            onBlur={() => form.validate('status')}
+                                            className="border-input h-10 w-full rounded-md border bg-white px-3 text-sm"
                                         >
                                             <option value="todo">To do</option>
                                             <option value="progress">In progress</option>
@@ -417,12 +484,15 @@ function addTask(event: FormEvent) {
                                         </select>
                                     </div>
                                     <div>
-                                        <label htmlFor="priority" className="mb-1.5 block text-sm font-semibold">Priority</label>
+                                        <label htmlFor="priority" className="mb-1.5 block text-sm font-semibold">
+                                            Priority
+                                        </label>
                                         <select
                                             id="priority"
                                             value={form.data.priority}
-                                            onChange={(event) => form.setData('priority', event.target.value as Task['priority'])} onBlur={() => form.validate('priority')}
-                                            className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+                                            onChange={(event) => form.setData('priority', event.target.value as Task['priority'])}
+                                            onBlur={() => form.validate('priority')}
+                                            className="border-input h-10 w-full rounded-md border bg-white px-3 text-sm"
                                         >
                                             <option value="Low">Low</option>
                                             <option value="Medium">Medium</option>
@@ -432,7 +502,9 @@ function addTask(event: FormEvent) {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="due" className="mb-1.5 block text-sm font-semibold">Due date</label>
+                                    <label htmlFor="due" className="mb-1.5 block text-sm font-semibold">
+                                        Due date
+                                    </label>
                                     <Input
                                         id="due"
                                         type="date"

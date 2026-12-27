@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Feed', href: '/feed' }];
 
@@ -32,44 +32,48 @@ export default function Feed({ tasks }: Props) {
         if (!nextUrl) return;
         setLoading(true);
 
-        router.get(nextUrl, {}, {
-            only: ['tasks'],          // only reload the "tasks" prop, not auth, flash...
-            preserveState: true,      // keep our items list
-            preserveScroll: true,
-            preserveUrl: true,     // don't jump to the top
-            replace: true,            // don't add each "load more" to browser history
-            onSuccess: (page) => {
-                const next = (page.props as unknown as Props).tasks;
-                setItems((current) => [...current, ...next.data]);   // APPEND the new ones
-                setNextUrl(next.next_page_url);
+        router.get(
+            nextUrl,
+            {},
+            {
+                only: ['tasks'], // only reload the "tasks" prop, not auth, flash...
+                preserveState: true, // keep our items list
+                preserveScroll: true,
+                preserveUrl: true, // don't jump to the top
+                replace: true, // don't add each "load more" to browser history
+                onSuccess: (page) => {
+                    const next = (page.props as unknown as Props).tasks;
+                    setItems((current) => [...current, ...next.data]); // APPEND the new ones
+                    setNextUrl(next.next_page_url);
+                },
+                onFinish: () => setLoading(false),
             },
-            onFinish: () => setLoading(false),
-        });
+        );
     }
 
     // A reference to the invisible div at the bottom of the list
-const sentinelRef = useRef<HTMLDivElement>(null);
+    const sentinelRef = useRef<HTMLDivElement>(null);
 
-useEffect(() => {
-    // Nothing more to load, or already loading? Don't watch.
-    if (!nextUrl || loading) return;
+    useEffect(() => {
+        // Nothing more to load, or already loading? Don't watch.
+        if (!nextUrl || loading) return;
 
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+        const sentinel = sentinelRef.current;
+        if (!sentinel) return;
 
-    const observer = new IntersectionObserver(
-        ([entry]) => {
-            if (entry.isIntersecting) {
-                loadMore();
-            }
-        },
-        { rootMargin: '200px' },   // start loading 200px BEFORE the bottom is reached
-    );
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    loadMore();
+                }
+            },
+            { rootMargin: '200px' }, // start loading 200px BEFORE the bottom is reached
+        );
 
-    observer.observe(sentinel);
+        observer.observe(sentinel);
 
-    return () => observer.disconnect();   // cleanup: stop watching the old version
-}, [nextUrl, loading]);
+        return () => observer.disconnect(); // cleanup: stop watching the old version
+    }, [nextUrl, loading]);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -78,8 +82,12 @@ useEffect(() => {
                 {items.map((task) => (
                     <article key={task.id} className="rounded-xl border p-4">
                         <div className="text-muted-foreground mb-1 flex justify-between text-xs">
-                            <span>#{task.id} {task.user && `· ${task.user.name}`}</span>
-                            <span>{task.status} · due {task.due}</span>
+                            <span>
+                                #{task.id} {task.user && `· ${task.user.name}`}
+                            </span>
+                            <span>
+                                {task.status} · due {task.due}
+                            </span>
                         </div>
                         <h3 className="font-semibold">{task.title}</h3>
                         <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">{task.description}</p>
@@ -87,22 +95,18 @@ useEffect(() => {
                 ))}
 
                 {nextUrl ? (
-    <div ref={sentinelRef} className="flex justify-center py-6">
-        {loading ? (
-            <span className="text-muted-foreground text-sm">Loading more tasks…</span>
-        ) : (
-            <button
-                type="button"
-                onClick={loadMore}
-                className="text-muted-foreground text-sm underline"
-            >
-                Load more
-            </button>
-        )}
-    </div>
-) : (
-    <p className="text-muted-foreground py-4 text-center text-sm">You've reached the end 🎉</p>
-)}
+                    <div ref={sentinelRef} className="flex justify-center py-6">
+                        {loading ? (
+                            <span className="text-muted-foreground text-sm">Loading more tasks…</span>
+                        ) : (
+                            <button type="button" onClick={loadMore} className="text-muted-foreground text-sm underline">
+                                Load more
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground py-4 text-center text-sm">You've reached the end 🎉</p>
+                )}
             </div>
         </AppLayout>
     );

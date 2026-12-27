@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, ListTodo, Shield, Rss } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, ListTodo, Rss, Shield } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -17,7 +17,7 @@ const mainNavItems: NavItem[] = [
         title: 'Tasks',
         url: '/',
         icon: ListTodo,
-    }
+    },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -31,19 +31,17 @@ const footerNavItems: NavItem[] = [
         url: 'https://laravel.com/docs/starter-kits',
         icon: BookOpen,
     },
-    { 
-        title: 'Feed', 
-        url: '/feed', 
-        icon: Rss, 
+    {
+        title: 'Feed',
+        url: '/feed',
+        icon: Rss,
     },
 ];
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: { can: { admin: boolean } } }>().props;
 
-    const items: NavItem[] = auth.can.admin
-        ? [...mainNavItems, { title: 'Admin', url: '/admin', icon: Shield }]
-        : mainNavItems;
+    const items: NavItem[] = auth.can.admin ? [...mainNavItems, { title: 'Admin', url: '/admin', icon: Shield }] : mainNavItems;
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>

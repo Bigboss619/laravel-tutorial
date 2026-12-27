@@ -28,25 +28,25 @@ type Props = {
 };
 
 export default function AdminTasks({ tasks, filters }: Props) {
-     const [search, setSearch] = useState(filters.search ?? '');
+    const [search, setSearch] = useState(filters.search ?? '');
 
-// One function for ALL filters: keeps the current ones, changes only what you pass in
-function applyFilters(changes: { status?: string; search?: string }) {
-    const next = { ...filters, ...changes };
+    // One function for ALL filters: keeps the current ones, changes only what you pass in
+    function applyFilters(changes: { status?: string; search?: string }) {
+        const next = { ...filters, ...changes };
 
-    // Remove empty values, so the URL stays clean (no "?search=&status=")
-    const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value));
+        // Remove empty values, so the URL stays clean (no "?search=&status=")
+        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value));
 
-    router.get('/admin', query, { preserveState: true, replace: true, preserveScroll: true });
-}
+        router.get('/admin', query, { preserveState: true, replace: true, preserveScroll: true });
+    }
 
-// Debounce: wait 300 ms after the user stops typing, then search
-useEffect(() => {
-    if (search === (filters.search ?? '')) return;      // nothing changed, so do nothing
+    // Debounce: wait 300 ms after the user stops typing, then search
+    useEffect(() => {
+        if (search === (filters.search ?? '')) return; // nothing changed, so do nothing
 
-    const timer = setTimeout(() => applyFilters({ search }), 300);
-    return () => clearTimeout(timer);                   // typed again? cancel the old timer
-}, [search]);
+        const timer = setTimeout(() => applyFilters({ search }), 300);
+        return () => clearTimeout(timer); // typed again? cancel the old timer
+    }, [search]);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -57,18 +57,24 @@ useEffect(() => {
                         Showing {tasks.from ?? 0}–{tasks.to ?? 0} of {tasks.total} tasks
                     </p>
                     <div className="flex gap-2">
-                        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tasks..." className='rounded-md border px-3 py-2 text-sm' />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search tasks..."
+                            className="rounded-md border px-3 py-2 text-sm"
+                        />
                         <select
-                        value={filters.status ?? ''}
-                        onChange={(e) => applyFilters({ status: e.target.value })}
-                        className="rounded-md border px-3 py-2 text-sm"
+                            value={filters.status ?? ''}
+                            onChange={(e) => applyFilters({ status: e.target.value })}
+                            className="rounded-md border px-3 py-2 text-sm"
                         ></select>
                     </div>
-                    
-                        <option value="">All statuses</option>
-                        <option value="todo">To do</option>
-                        <option value="progress">In progress</option>
-                        <option value="done">Completed</option>
+
+                    <option value="">All statuses</option>
+                    <option value="todo">To do</option>
+                    <option value="progress">In progress</option>
+                    <option value="done">Completed</option>
                 </div>
 
                 <div className="overflow-x-auto rounded-xl border">
@@ -94,9 +100,7 @@ useEffect(() => {
                             ))}
                         </tbody>
                     </table>
-                    {tasks.data.length === 0 && (
-                        <p className='text-muted-foreground p-6 text-center text-sm'>No tasks match your filter</p>
-                    )}
+                    {tasks.data.length === 0 && <p className="text-muted-foreground p-6 text-center text-sm">No tasks match your filter</p>}
                 </div>
 
                 <nav className="flex flex-wrap gap-1">

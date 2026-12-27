@@ -42,7 +42,9 @@ export default function Dashboard({ stats, overdueList, topUsers }: Props) {
                             {overdueList.map((task) => (
                                 <li key={task.id} className="flex justify-between gap-4 text-sm">
                                     <span className="truncate">{task.title}</span>
-                                    <span className="text-muted-foreground shrink-0">{task.owner} · {task.due}</span>
+                                    <span className="text-muted-foreground shrink-0">
+                                        {task.owner} · {task.due}
+                                    </span>
                                 </li>
                             ))}
                         </ul>

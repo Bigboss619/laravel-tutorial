@@ -15,9 +15,7 @@ export default function FlashMessage() {
                 </div>
             )}
             {flash?.error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-                    {flash.error}
-                </div>
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{flash.error}</div>
             )}
         </>
     );
